@@ -1,0 +1,146 @@
+/* 画面の高さ(vh系)は使わず、ページの幅だけを基準に全サイズを決める */
+/* 画面外側(PCで左右に余る部分)の色 */
+html {
+	height: 100%;
+	background-color: #3b4a2a;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+	min-height: 100%;
+	color: #000;
+}
+
+/* 幅を基準の枠にする。1cqw = この枠の幅の1%。
+   背景はこの枠の中だけに敷き、PCでもスマホ画面のように表示する */
+.hint-page {
+	position: relative;
+	display: flow-root;
+	flex: 0 1 480px;
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	background-color: #e0c98c; /* 画像が読み込めない場合の代替色 */
+	background-image: url("../images/HintBackgroundImage.webp");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+/* ペン：画面よりはみ出す大きさで右側に置き、はみ出た分は隠す */
+.pen-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.hint-pen-image {
+	position: absolute;
+	top: -13cqw;
+	left: 44cqw;
+	display: block;
+	height: 266cqw;
+	width: auto;
+	max-width: none;
+}
+
+.hint-title,
+.hint-area,
+.back-button {
+	position: relative;
+	z-index: 1;
+}
+
+.hint-title {
+	margin: 27cqw 0 0 7cqw;
+	font-size: 14cqw;
+	font-weight: normal;
+	line-height: 1;
+	text-align: left;
+}
+
+/* ヒント1 → 2 → 3 を右下へ階段状に配置 */
+.hint-area {
+	margin: 19cqw 1.5cqw 0;
+}
+
+.hint-list {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 7cqw;
+}
+
+.hint-step {
+	width: calc(100% - var(--offset, 0cqw));
+	margin-left: var(--offset, 0cqw);
+	text-align: left;
+}
+
+.hint-step:nth-child(2) {
+	--offset: 11cqw;
+}
+
+.hint-step:nth-child(3) {
+	--offset: 21cqw;
+}
+
+.hint-button,
+.back-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0;
+	font: inherit;
+	color: #000;
+	cursor: pointer;
+	text-decoration: none;
+	border: 0;
+}
+
+/* 楕円形のヒントボタン */
+.hint-button {
+	width: 55cqw;
+	height: 31cqw;
+	font-size: 10cqw;
+	background-color: #7bc62d;
+	border-radius: 50%;
+	box-shadow: 0.6cqw 1.4cqw 0 rgba(0, 0, 0, 0.35);
+}
+
+.hint-text {
+	box-sizing: border-box;
+	margin: 3cqw 0 0;
+	padding: 3cqw;
+	font-size: 4.4cqw;
+	line-height: 1.6;
+	text-align: left;
+	background-color: #e4efd9;
+	border: 0.2cqw solid #bcdc9c;
+	border-radius: 1.8cqw;
+}
+
+.hint-text[hidden] {
+	display: none;
+}
+
+/* 右下の戻るボタン */
+.back-button {
+	width: 54cqw;
+	height: 30cqw;
+	margin: 18cqw 4cqw 4cqw auto;
+	font-size: 9cqw;
+	background-color: #1dfbbb;
+	border-radius: 6cqw;
+}
+
+.hint-button:focus-visible,
+.back-button:focus-visible {
+	outline: 0.8cqw solid #fff;
+	outline-offset: 0.4cqw;
+}

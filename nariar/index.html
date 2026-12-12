@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>nariAR</title>
+
+  <!-- self-host -->
+  <script src="/js/aframe/aframe.min.js"></script>
+  <script src="/js/three/GLTFLoader.js"></script>
+
+  <!-- CDN -->
+  <!-- <script type="module" src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <!-- QR読み取り (BarcodeDetector非対応ブラウザ用) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <link rel="stylesheet" href="css/ar.css">
+
+  <link rel="preload" href="./targets.mind" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="./fox.glb" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js" as="script">
+</head>
+<body>
+
+<!-- ========== 吹き出しオーバーレイ (2D) ========== -->
+<div id="bubble-overlay">
+  <div id="bubble-container">
+    <div class="bubble" id="bubble-a"></div>
+    <div class="bubble" id="bubble-b"></div>
+    <div class="bubble" id="bubble-qr"></div>
+    <button id="bubble-close-btn" type="button" title="吹き出しを閉じる">閉じる</button>
+  </div>
+</div>
+
+<!-- ========== 3Dモデルオーバーレイ (Canvas) ========== -->
+<canvas id="model-canvas"></canvas>
+
+<!-- ========== フレームオーバーレイ ========== -->
+<div id="frame-overlay"></div>
+
+<div id="voicevox-credit">VOICEVOX : あんこもん</div>
+
+<!-- <div id="guide"></div> -->
+
+<!-- ========== 撮影モード UI ========== -->
+<!-- ========== 音声トグルボタン ========== -->
+<!-- ========== 省電力モードトグルボタン ========== -->
+<button id="power-save-btn" title="省電力モード オン/オフ">
+  <!-- 省電力オフ：バッテリー通常アイコン（z z z） -->
+  <svg id="power-save-icon-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="7" width="18" height="11" rx="2"/>
+    <line x1="20" y1="11" x2="20" y2="14"/>
+    <text x="5" y="15.5" font-size="5.5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif" letter-spacing="1">z z z</text>
+  </svg>
+  <!-- 省電力オン：バッテリーが眠っているアイコン（閉じた目 + zz） -->
+  <svg id="power-save-icon-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+    <rect x="1" y="7" width="18" height="11" rx="2"/>
+    <line x1="20" y1="11" x2="20" y2="14"/>
+    <path d="M5 13.5 Q7 11.5 9 13.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M11 13.5 Q13 11.5 15 13.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <text x="14" y="10.5" font-size="4" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">z</text>
+    <text x="16.5" y="7.5" font-size="4" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">z</text>
+  </svg>
+</button>
+
+<button id="audio-toggle-btn" title="音声オン/オフ">
+  <svg id="audio-icon-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+  </svg>
+  <svg id="audio-icon-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <line x1="23" y1="9" x2="17" y2="15"/>
+    <line x1="17" y1="9" x2="23" y2="15"/>
+  </svg>
+</button>
+
+<button id="capture-mode-btn" title="撮影モード">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </svg>
+</button>
+
+<div id="capture-ui" class="hidden">
+  <!-- フレーム選択パネル -->
+  <div id="frame-panel" class="hidden">
+    <button class="frame-option" data-frame="" title="フレームなし">
+      <span class="frame-none-icon">✕</span>
+    </button>
+    <button class="frame-option" data-frame="frame1" title="フレーム1">
+      <img src="./frames/frame1.png" alt="frame1">
+    </button>
+    <button class="frame-option" data-frame="frame2" title="フレーム2">
+      <img src="./frames/frame2.png" alt="frame2">
+    </button>
+    <button class="frame-option" data-frame="frame3" title="フレーム3">
+      <img src="./frames/frame3.png" alt="frame3">
+    </button>
+    <button class="frame-option" data-frame="frame4" title="フレーム4">
+      <img src="./frames/frame4.png" alt="frame4">
+    </button>
+  </div>
+
+  <!-- フレーム選択ボタン -->
+  <button id="frame-toggle-btn" title="フレーム選択">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <path d="M3 9h18"/>
+      <path d="M3 15h18"/>
+      <path d="M9 3v18"/>
+      <path d="M15 3v18"/>
+    </svg>
+  </button>
+
+  <button id="model-toggle-btn" title="3Dモデル 表示/非表示">
+    <svg id="model-icon-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+      <path d="M2 12l10 5 10-5"/>
+    </svg>
+    <svg id="model-icon-hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+      <path d="M2 12l10 5 10-5"/>
+      <line x1="3" y1="3" x2="21" y2="21"/>
+    </svg>
+  </button>
+  <button id="shutter-btn" title="撮影">
+    <div id="shutter-inner"></div>
+  </button>
+  <button id="exit-capture-btn" title="撮影モード終了">✕ 終了</button>
+  <div id="capture-flash"></div>
+  <div id="capture-msg"></div>
+</div>
+
+<a-scene
+  mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: yes; uiError: yes; uiScanning: yes; videoSettings: {width:{ideal:1920},height:{ideal:1080}};"
+  color-space="sRGB"
+  renderer="colorManagement: true; physicallyCorrectLights: true; preserveDrawingBuffer: true"
+  vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false"
+>
+  <a-assets>
+    <a-asset-item id="fox" src="./fox.glb"></a-asset-item>
+  </a-assets>
+
+  <a-camera position="0 0 0" look-controls="enabled: false" cursor="fuse: false; rayOrigin: mouse;"></a-camera>
+
+  <!-- 画像A (targets内の index=0) が認識されたとき -->
+  <a-entity mindar-image-target="targetIndex: 0">
+  </a-entity>
+
+  <!-- 画像B (targets内の index=1) が認識されたとき -->
+  <a-entity mindar-image-target="targetIndex: 1">
+  </a-entity>
+
+</a-scene>
+
+<script src="js/spots.js"></script>
+<script src="js/ar.js"></script>
+<script src="js/capture.js"></script>
+<script src="js/model-overlay.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/lifecycle.js"></script>
+</body>
+</html>

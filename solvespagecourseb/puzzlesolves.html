@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>KASAMA INARI QUEST</title>
+	<link rel="icon" href="images/favicon.png" type="image/png">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/puzzlesolves.css">
+</head>
+<body>
+	<div class="puzzle-page">
+		<p><span class="puzzle-number">NO1</span></p>
+		<div class="quiz-image">
+			<img class="puzzle-image" alt="問題画像">
+			<canvas class="memo-canvas" aria-hidden="true"></canvas>
+			<div class="memo-tools" hidden>
+				<button type="button" class="memo-undo" aria-label="メモを一つ戻す">一つ戻る</button>
+				<button type="button" class="memo-clear" aria-label="メモを全削除">全削除</button>
+			</div>
+			<div class="zoom-buttons">
+				<button type="button" class="zoom-in" aria-label="画像を拡大">
+					<img src="images/ZoomInButtonImage.webp" alt="拡大">
+				</button>
+				<button type="button" class="zoom-out" aria-label="画像を縮小">
+					<img src="images/ZoomOutButtonImage.webp" alt="縮小">
+				</button>
+			</div>
+		</div>
+		<div class="answer-input-wrapper">
+			<img class="answer-input-image" src="images/AnswerInputImage.webp" alt="">
+			<input type="text" class="answer-input" aria-label="回答を入力" placeholder="ここに回答を入力" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">
+		</div>
+		<div class="answer-result" role="status" aria-live="polite"></div>
+		<div class="action-buttons">
+			<img class="answer-done-button-image" src="images/AnswerDoneButtonImage.webp" alt="回答完了ボタン">
+			<div class="tool-images">
+				<a class="hint-link" href="hint.html">
+					<img class="hint-button-image" src="images/HintButtonImage.webp" alt="ヒントボタン">
+				</a>
+				<img class="memo-button-image" src="images/MemoButtonImage-BlackAndWhite.webp" alt="メモモードを開始">
+			</div>
+		</div>
+	</div>
+	<script src="js/puzzlesolves.js"></script>
+</body>
+</html>

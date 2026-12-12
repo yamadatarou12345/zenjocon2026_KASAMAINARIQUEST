@@ -1,0 +1,270 @@
+/* 画面の高さ(vh系)は使わず、ステージの幅だけを基準に全サイズを決める */
+/* 画面外側(PCや横画面で左右に余る部分)の色 */
+:root {
+	--ink: #fff;
+	--win: rgba(12, 16, 28, 0.78);
+	--line: rgba(255, 255, 255, 0.35);
+	--accent: #ffd27a;
+}
+
+* {
+	box-sizing: border-box;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html {
+	height: 100%;
+	background-color: #0b0d14;
+	-webkit-text-size-adjust: 100%; /* iPhoneの横向きで文字が勝手に大きくならない */
+	text-size-adjust: 100%;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	height: 100%;
+	margin: 0;
+	color: var(--ink);
+	font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
+
+/* 幅を基準の枠にする。1cqw = この枠の幅の1%。
+   PCでも横画面でもスマホ縦画面のように表示する */
+#stage {
+	position: relative;
+	flex: 0 1 480px;
+	height: 100%;
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	background: #000;
+	user-select: none;
+	-webkit-user-select: none;
+
+	--win-h: 55cqw;    /* メッセージウィンドウの高さ */
+	--character-size: 28cqw; /* 立ち絵の共通サイズ（正方形） */
+	--hero-gap: 6cqw;  /* 立ち絵とウィンドウのすき間 */
+	--pad-b: calc(3cqw + env(safe-area-inset-bottom, 0px)); /* 下の余白（ホームバー対策） */
+}
+
+/* 背景・暗い影・立ち絵は別レイヤーにして、文字が変わるたびに描き直さないようにする */
+.bg,
+.shade,
+.character {
+	will-change: transform;
+}
+
+/* 背景写真 */
+.bg {
+	position: absolute;
+	inset: 0;
+	background: url("../images/bg.webp") center / cover no-repeat;
+}
+
+/* 下半分を少し暗くして文字を読みやすくする */
+.shade {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(transparent 45%, rgba(0, 0, 0, 0.55));
+}
+
+/* 主人公の立ち絵（左側）
+   上(top)と下(bottom)を決めておき、背が低い画面では画像が自動で縮む */
+.character {
+	position: absolute;
+	top: auto;
+	bottom: calc(var(--pad-b) + var(--win-h) + var(--hero-gap));
+	width: var(--character-size);
+	height: var(--character-size);
+	display: flex;
+	align-items: flex-end;
+	pointer-events: none;
+	z-index: 1;
+	aspect-ratio: 1 / 1;
+	transform-origin: bottom center;
+	transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.hero {
+	left: 1%;
+	transform-origin: bottom left;
+}
+
+.nari {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.client {
+	right: 1%;
+	transform-origin: bottom right;
+}
+
+.character.speaking {
+	transform: scale(0.9);
+	opacity: 1;
+}
+
+.nari.speaking {
+	transform: translateX(-50%) scale(0.9);
+}
+
+.character.narrator {
+	transform: scale(0.85);
+	opacity: 0.35;
+}
+
+.nari.narrator {
+	transform: translateX(-50%) scale(0.85);
+}
+
+.character img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: #c391a6;
+	object-fit: contain;
+	border-radius: 3.5cqw;
+}
+
+/* メッセージウィンドウ */
+#win {
+	position: absolute;
+	left: 3%;
+	right: 3%;
+	bottom: var(--pad-b);
+	height: var(--win-h);
+	padding: 6cqw 5cqw 13cqw;
+	background: #ba5050;
+	border: 0.3cqw solid var(--line);
+	border-radius: 3.5cqw;
+}
+
+/* 名前 */
+#name {
+	position: absolute;
+	top: -4.5cqw;
+	left: 5cqw;
+	padding: 1.2cqw 5cqw;
+	background: #1b2440;
+	border: 0.3cqw solid var(--accent);
+	border-radius: 999px;
+	color: var(--accent);
+	font-size: 3.8cqw;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+/* セリフ */
+#text {
+	min-height: 3.8em;
+	font-size: 4.2cqw;
+	line-height: 1.8;
+	letter-spacing: 0.05em;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+#text .quoted {
+	color: #ffeb3b;
+}
+
+/* まだ表示していない文字（場所だけ確保） */
+#hidden {
+	visibility: hidden;
+}
+
+/* 右上のボタン */
+#bar {
+	position: absolute;
+	top: calc(2.5cqw + env(safe-area-inset-top, 0px));
+	right: 2.5cqw;
+	z-index: 3;
+	display: flex;
+	gap: 2cqw;
+}
+
+#bar button {
+	padding: 1.8cqw 3.2cqw;
+	font-size: 3.2cqw;
+	color: var(--ink);
+	background: var(--win);
+	border: 0.3cqw solid var(--line);
+	border-radius: 2cqw;
+	cursor: pointer;
+}
+
+/* 戻る・進むボタン（画像） */
+#back,
+#forward {
+	position: absolute;
+	bottom: 3cqw;
+	padding: 0;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+#back {
+	left: 5cqw;
+}
+
+#forward {
+	right: 5cqw;
+}
+
+#back img,
+#forward img {
+	display: block;
+	height: 11cqw;
+	width: auto;
+}
+
+#back:disabled,
+#forward:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* 次へ進める状態のとき、進むボタンをゆらす */
+#forward.ready {
+	animation: blink 1s infinite;
+}
+
+@keyframes blink {
+	50% {
+		transform: translateY(1cqw);
+	}
+}
+
+/* 横画面（背が低い画面）：ウィンドウを低くして、立ち絵の場所を確保する */
+@media (orientation: landscape) and (max-height: 600px) {
+	#stage {
+		--win-h: 40cqw;
+		--hero-gap: 5cqw;
+	}
+
+	#win {
+		padding: 4.5cqw 5cqw 11cqw;
+	}
+
+	#text {
+		font-size: 3.7cqw;
+		line-height: 1.7;
+	}
+
+	#name {
+		top: -4cqw;
+		font-size: 3.4cqw;
+	}
+
+	#back,
+	#forward {
+		bottom: 2cqw;
+	}
+
+	#back img,
+	#forward img {
+		height: 8cqw;
+	}
+}

@@ -1,0 +1,437 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; font-family: sans-serif; }
+
+/* ---- 吹き出しオーバーレイ (AR映像の上に2Dで重ねる) ---- */
+#bubble-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 10;
+}
+
+.bubble {
+	position: relative;
+	grid-area: bubble;
+	background: #fff;
+	border: 3px solid #222;
+	border-radius: 18px;
+	padding: 20px 16px;
+	font-size: 18px;
+	font-weight: bold;
+	color: #222;
+	width: 180px;
+	min-height: 220px;
+	padding-bottom: 48px;
+	text-align: center;
+	line-height: 1.4;
+	white-space: pre-line;
+	box-shadow: 3px 3px 0 #222;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+	/* 吹き出しの尻尾（左向き） */
+	pointer-events: none;
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+}
+
+#bubble-container {
+	position: absolute;
+	top: 12%;
+	right: 8%;
+	width: 180px;
+	display: grid;
+	grid-template-areas:
+		'bubble'
+		'close';
+	row-gap: 15px;
+}
+
+.bubble-hint {
+	position: absolute;
+	bottom: 16px;
+	left: 0;
+	width: 100%;
+	color: #888;
+	font-size: 12px;
+	font-weight: normal;
+	line-height: 1.2;
+}
+
+.bubble-page {
+	position: absolute;
+	bottom: 32px;
+	left: 0;
+	width: 100%;
+	color: #888;
+	font-size: 12px;
+	font-weight: normal;
+	line-height: 1.2;
+}
+
+.bubble::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: -22px;
+	transform: translateY(-50%);
+	border: 11px solid transparent;
+	border-right-color: #222;
+}
+
+.bubble::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: -16px;
+	transform: translateY(-50%);
+	border: 9px solid transparent;
+	border-right-color: #fff;
+	z-index: 1;
+}
+
+.bubble.visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+#bubble-close-btn {
+	grid-area: close;
+	justify-self: start;
+	padding: 8px 16px;
+	border: 2px solid #222;
+	border-radius: 999px;
+	background: #fff;
+	color: #222;
+	font-size: 14px;
+	font-weight: bold;
+	box-shadow: 2px 2px 0 #222;
+	opacity: 0;
+	pointer-events: none;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: opacity 0.3s ease;
+}
+
+#bubble-close-btn.visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* 起動案内 */
+/* #guide {
+	position: fixed;
+	bottom: 20px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgba(0, 0, 0, 0.55);
+	color: #fff;
+	padding: 8px 18px;
+	border-radius: 20px;
+	font-size: 13px;
+	z-index: 20;
+	pointer-events: none;
+} */
+
+/* 3Dモデルオーバーレイ (Canvas) */
+#model-canvas {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 5;
+	pointer-events: none;
+}
+
+/* ---- 省電力モードボタン ---- */
+#power-save-btn {
+	position: fixed;
+	bottom: 152px;
+	right: 20px;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: rgba(0,0,0,0.55);
+	border: 2px solid rgba(255,255,255,0.6);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 30;
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+	transition: background 0.2s;
+}
+#power-save-btn:active { background: rgba(0,0,0,0.8); }
+#power-save-btn svg { width: 24px; height: 24px; }
+#power-save-btn.active {
+	background: rgba(234,179,8,0.75);
+	border-color: rgba(253,224,71,0.8);
+	color: #fff;
+}
+#power-save-btn.active #power-save-icon-off { display: none; }
+#power-save-btn.active #power-save-icon-on  { display: block !important; }
+
+/* ---- 音声トグルボタン ---- */
+#audio-toggle-btn {
+	position: fixed;
+	bottom: 88px;
+	right: 20px;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: rgba(0,0,0,0.55);
+	border: 2px solid rgba(255,255,255,0.6);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 30;
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+	transition: background 0.2s;
+}
+#audio-toggle-btn:active { background: rgba(0,0,0,0.8); }
+#audio-toggle-btn svg { width: 24px; height: 24px; }
+#audio-toggle-btn.muted {
+	background: rgba(180,0,0,0.6);
+	border-color: rgba(255,100,100,0.7);
+}
+
+/* ---- 撮影モードボタン ---- */
+#capture-mode-btn {
+	position: fixed;
+	bottom: 24px;
+	right: 20px;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: rgba(0,0,0,0.55);
+	border: 2px solid rgba(255,255,255,0.6);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 30;
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+	transition: background 0.2s;
+}
+#capture-mode-btn:active { background: rgba(0,0,0,0.8); }
+#capture-mode-btn svg { width: 24px; height: 24px; }
+
+/* ---- 撮影モード中UI ---- */
+#capture-ui {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-bottom: 36px;
+	z-index: 1000;
+	pointer-events: none;
+}
+#capture-ui.hidden { display: none; }
+
+#capture-ui button {
+	pointer-events: auto;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* 3Dモデル表示/非表示トグルボタン */
+#model-toggle-btn {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: rgba(0,0,0,0.5);
+	border: 2px solid rgba(255,255,255,0.6);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+	transition: background 0.2s, border-color 0.2s;
+	margin-bottom: 14px;
+}
+#model-toggle-btn:active { background: rgba(0,0,0,0.8); }
+#model-toggle-btn svg { width: 20px; height: 20px; }
+#model-toggle-btn.model-hidden {
+	background: rgba(234,179,8,0.75);
+	border-color: rgba(253,224,71,0.8);
+}
+
+/* シャッターボタン */
+#shutter-btn {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: rgba(255,255,255,0.2);
+	border: 4px solid #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+	transition: transform 0.12s;
+	margin-bottom: 16px;
+}
+#shutter-btn:active { transform: scale(0.92); }
+/* 撮影処理中：連打防止のため視覚的に無効化 */
+#shutter-btn:disabled,
+#shutter-btn.capturing {
+	opacity: 0.45;
+	transform: scale(0.92);
+	cursor: not-allowed;
+	pointer-events: none;
+}
+#shutter-inner {
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	background: #fff;
+}
+
+/* 終了ボタン */
+#exit-capture-btn {
+	background: rgba(0,0,0,0.5);
+	color: #fff;
+	border: 1.5px solid rgba(255,255,255,0.5);
+	border-radius: 20px;
+	padding: 6px 20px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+/* フラッシュ演出 */
+#capture-flash {
+	position: fixed;
+	inset: 0;
+	background: #fff;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 100;
+	transition: opacity 0.05s;
+}
+#capture-flash.flash-on { opacity: 1; }
+
+/* 保存メッセージ */
+#capture-msg {
+	margin-top: 10px;
+	color: #fff;
+	font-size: 13px;
+	text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+	min-height: 20px;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+#capture-msg.visible { opacity: 1; }
+
+/* ---- フレームオーバーレイ ---- */
+#frame-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 8;
+	background-size: contain;
+	background-position: top center;
+	background-repeat: no-repeat;
+	/* 初期状態は非表示 */
+	display: none;
+}
+#frame-overlay.active {
+	display: block;
+}
+
+/* ---- 音声クレジット ---- */
+#voicevox-credit {
+	position: fixed;
+	bottom: 8px;
+	left: 50%;
+	transform: translateX(-50%);
+	color: rgba(255, 255, 255, 0.8);
+	font-size: 11px;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+	z-index: 20;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+/* ---- フレーム選択ボタン ---- */
+#frame-toggle-btn {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: rgba(0,0,0,0.5);
+	border: 2px solid rgba(255,255,255,0.6);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+	transition: background 0.2s, border-color 0.2s;
+	margin-bottom: 14px;
+}
+#frame-toggle-btn:active { background: rgba(0,0,0,0.8); }
+#frame-toggle-btn svg { width: 20px; height: 20px; }
+#frame-toggle-btn.frame-active {
+	background: rgba(59,130,246,0.75);
+	border-color: rgba(147,197,253,0.8);
+}
+
+/* ---- フレーム選択パネル ---- */
+#frame-panel {
+	display: flex;
+	flex-direction: row;
+	gap: 10px;
+	background: rgba(0,0,0,0.65);
+	backdrop-filter: blur(8px);
+	border-radius: 16px;
+	padding: 10px 14px;
+	margin-bottom: 12px;
+	pointer-events: auto;
+}
+#frame-panel.hidden { display: none; }
+
+.frame-option {
+	width: 56px;
+	height: 56px;
+	border-radius: 10px;
+	border: 2.5px solid rgba(255,255,255,0.35);
+	background: rgba(255,255,255,0.1);
+	overflow: hidden;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: border-color 0.15s, transform 0.12s;
+	flex-shrink: 0;
+}
+.frame-option img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 8px;
+}
+.frame-option:active { transform: scale(0.92); }
+.frame-option.selected {
+	border-color: #60a5fa;
+	box-shadow: 0 0 0 2px rgba(96,165,250,0.5);
+}
+.frame-none-icon {
+	color: #fff;
+	font-size: 20px;
+	font-weight: bold;
+	opacity: 0.8;
+}

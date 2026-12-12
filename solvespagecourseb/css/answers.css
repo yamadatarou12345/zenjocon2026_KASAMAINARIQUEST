@@ -1,0 +1,138 @@
+/* 画面の高さ(vh系)は使わず、ページの幅だけを基準に全サイズを決める */
+/* 画面外側(PCで左右に余る部分)の色 */
+html {
+	height: 100%;
+	background-color: #3b4a2a;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+	min-height: 100%;
+	color: #000;
+}
+
+/* 幅を基準の枠にする。1cqw = この枠の幅の1%。
+   PCでもスマホ画面のように表示する */
+.correct-page {
+	position: relative;
+	display: flow-root;
+	flex: 0 1 480px;
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	background-color: #81be44;
+}
+
+/* 画像と「次へ」を重ねるための基準枠 */
+.correct-content {
+	position: relative;
+	padding-top: 8cqw;
+}
+
+/* 画像を隙間なく縦に並べる */
+.correct-stack {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	width: 58cqw;
+	margin: 0 auto;
+	padding: 0;
+	font-size: 0;
+	line-height: 0;
+}
+
+.correct-stack img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* 一番上の串（answers.php）：incorrect.php と同じ細さ。太さは width で調整 */
+.correct-stack img.correct-top {
+	align-self: center;
+	width: 3cqw;
+	height: auto;
+}
+
+/* 一番下の棒：縦横比は保ったまま高さで大きさを決める */
+.correct-stack img.correct-bottom {
+	align-self: center;
+	width: auto;
+	height: 40cqw;
+}
+
+/* 「答えの表示」ボタン（見た目は画像のまま） */
+.show-answer-button {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	line-height: 0;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* 右下の「次へ」ボタン */
+/* 一番下の画像（棒）に重ねる。bottom で上下位置、right で左右位置を調整 */
+.next-button {
+	position: absolute;
+	right: 4cqw;
+	bottom: 11cqw;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 53cqw;
+	height: 17cqw;
+	margin: 0;
+	font-size: 8cqw;
+	color: #000;
+	text-decoration: none;
+	background-color: #ffa500;
+	border-radius: 4cqw;
+}
+
+/* 答えの表示：ボタン画像の「答えの表示」の文字に重ねる */
+.show-answer-button {
+	position: relative;
+}
+
+.answer-reveal {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 84%;
+	height: 34%;
+	padding: 0 1cqw;
+	font-size: 8cqw;
+	font-weight: bold;
+	line-height: 1.2;
+	color: #fff;
+	text-align: center;
+	word-break: break-all;
+	background-color: #07ac4b; /* ボタン画像の緑。文字を隠すために同じ色にする */
+	pointer-events: none;
+}
+
+.answer-reveal[hidden] {
+	display: none;
+}
+
+.show-answer-button:focus-visible,
+.next-button:focus-visible {
+	outline: 0.8cqw solid #fff;
+	outline-offset: 0.4cqw;
+}

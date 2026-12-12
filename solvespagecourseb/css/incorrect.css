@@ -1,0 +1,170 @@
+/* 画面の高さ(vh系)は使わず、ページの幅だけを基準に全サイズを決める */
+/* 画面外側(PCで左右に余る部分)の色 */
+html {
+	height: 100%;
+	background-color: #3b4a2a;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+	min-height: 100%;
+	color: #000;
+}
+
+/* 幅を基準の枠にする。1cqw = この枠の幅の1%。
+   PCでもスマホ画面のように表示する */
+.incorrect-page {
+	position: relative;
+	display: flow-root;
+	flex: 0 1 480px;
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	text-align: center;
+	background-color: #81be44;
+}
+
+.incorrect-title {
+	margin: 16cqw 0 1cqw;
+	font-size: 14cqw;
+	font-weight: normal;
+	line-height: 1.1;
+	text-align: center;
+}
+
+/* 丸ボタンを縦に並べ、その下に串の画像を続ける */
+.stick-area {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+/* 答えを見るボタンの上に出る串 */
+.stick-top-img {
+	display: block;
+	width: 3cqw;
+	height: auto;
+	/* 丸の裏に潜り込ませたい場合は下の2行を有効にする(数値は画像の高さに合わせて調整)
+	position: relative;
+	margin-bottom: -1cqw;
+	*/
+}
+
+/* 画像ボタン共通：背景・枠なしで画像だけを見せる */
+.img-button {
+	display: block;
+	box-sizing: border-box;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.img-button img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* 中央に揃えた2つの丸（上下に隙間なく接する） */
+.circle-answer,
+.circle-hint {
+	position: relative;
+	z-index: 1;
+	width: 60cqw;
+}
+
+/* 串：上の画像 → (戻るボタン) → 下の画像 の順に縦に並べる */
+.stick-tail {
+	position: relative;
+	width: 3cqw;
+}
+
+.stick-img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* 戻るボタンは2枚の串の継ぎ目に、右寄せで重ねる。
+   top を指定しないので、上の串の直後(継ぎ目)に配置される。
+   left: -5.5cqw は「ボタン右端を画面右端から4cqwの位置にする」ための値 */
+.back-button {
+	position: absolute;
+	z-index: 1;
+	left: -5.5cqw;
+	width: 53cqw;
+	transform: translateY(-50%);
+}
+
+.img-button:focus-visible,
+.confirm-yes:focus-visible,
+.confirm-no:focus-visible {
+	outline: 0.8cqw solid #fff;
+	outline-offset: 0.4cqw;
+}
+
+/* ==========================================================
+   「本当に答えを表示しますか？」の確認ダイアログ
+   ========================================================== */
+.confirm-dialog {
+	width: 100%;
+	max-width: 480px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	overflow: visible;
+}
+
+.confirm-dialog::backdrop {
+	background-color: rgba(0, 0, 0, 0.25);
+	backdrop-filter: blur(3px);
+}
+
+/* ダイアログ内の cqw はこの枠の幅が基準。見た目は WarningImage.webp が担当 */
+.confirm-box {
+	position: relative;
+	container-type: inline-size;
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.confirm-bg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* ボタンは警告画像の下側に重ねる。位置は bottom で調整 */
+.confirm-buttons {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 8%;
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+}
+
+.confirm-yes,
+.confirm-no {
+	display: block;
+	box-sizing: border-box;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.confirm-yes img,
+.confirm-no img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.confirm-yes { width: 31cqw; }
+.confirm-no  { width: 24cqw; }

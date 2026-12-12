@@ -1,0 +1,256 @@
+/* 画面の高さ(vh系)は使わず、ページの幅だけを基準に全サイズを決める */
+/* 画面外側(PCで左右に余る部分)の色 */
+html {
+	height: 100%;
+	background-color: #3b4a2a;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+	min-height: 100%;
+}
+
+/* 幅を基準の枠にする。1cqw = この枠の幅の1%。
+   PCでもスマホ画面のように表示する */
+.puzzle-page {
+	position: relative;
+	display: flow-root;
+	flex: 0 1 480px;
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	text-align: center;
+	background-color: #81be44;
+}
+
+p {
+	position: relative;
+	display: block;
+	z-index: 0;
+	margin: 3cqw auto -0.4cqw;
+	width: 60cqw;
+	height: 14cqw;
+	box-sizing: border-box;
+	border: 0.2cqw solid #bcdc9c;
+	background-color: #e4efd9;
+	padding: 0.7cqw 1.2cqw 0;
+	border-radius: 1.8cqw 1.8cqw 0 0;
+	text-align: center;
+	font-size: 10.5cqw;
+	font-weight: bold;
+}
+
+p span {
+	position: absolute;
+	bottom: calc(-0.15em + 0.4cqw);
+	left: 0;
+	width: 100%;
+	line-height: 1;
+	text-align: center;
+}
+
+.puzzle-image {
+	display: block;
+	height: 85cqw;
+	width: auto;
+}
+
+.quiz-image {
+	position: relative;
+	z-index: 1;
+	display: block;
+	height: 85cqw;
+	width: 85cqw;
+	margin: 0 auto 8cqw;
+	overflow: hidden;
+	touch-action: none;
+	cursor: grab;
+}
+
+.quiz-image img {
+	-webkit-user-drag: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.quiz-image.is-dragging {
+	cursor: grabbing;
+}
+
+.quiz-image.is-drawing {
+	cursor: crosshair;
+}
+
+.quiz-image .puzzle-image {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.memo-canvas {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.zoom-buttons {
+	position: absolute;
+	top: 1.5cqw;
+	right: 1.5cqw;
+	display: flex;
+	gap: 1cqw;
+	z-index: 2;
+}
+
+/* メモモード中だけ表示する「一つ戻る」「全削除」ボタン */
+.memo-tools {
+	position: absolute;
+	top: 1.5cqw;
+	left: 1.5cqw;
+	display: flex;
+	gap: 1cqw;
+	z-index: 2;
+}
+
+.memo-tools[hidden] {
+	display: none;
+}
+
+.memo-tools button {
+	height: 8cqw;
+	padding: 0 2.5cqw;
+	border: 0.3cqw solid #bcdc9c;
+	border-radius: 1.8cqw;
+	background-color: #e4efd9;
+	color: #222;
+	font: inherit;
+	font-size: 3.6cqw;
+	font-weight: bold;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.memo-tools button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.zoom-buttons img {
+	display: block;
+	height: 8cqw;
+	width: auto;
+}
+
+.zoom-buttons button {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	line-height: 0;
+	cursor: pointer;
+}
+
+.answer-input-wrapper {
+	position: relative;
+	display: block;
+	width: fit-content;
+	margin: 0 auto;
+}
+
+.answer-input-image {
+	display: block;
+	height: 18cqw;
+	width: auto;
+}
+
+/* 回答入力欄の画像の上に重ねる入力フィールド */
+.answer-input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 2cqw 8% 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: #222;
+	font-family: inherit;
+	font-size: max(16px, 6cqw); /* iOSで入力時に自動ズームされないよう16px以上 */
+	font-weight: bold;
+	text-align: center;
+}
+
+.answer-input::placeholder {
+	font-size: 4cqw;
+}
+
+.answer-input::-webkit-input-placeholder {
+	font-size: 4cqw;
+}
+
+.answer-done-button-image {
+	display: block;
+	height: 30cqw;
+	width: auto;
+}
+
+.action-buttons {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3cqw;
+	margin-bottom: 6cqw;
+}
+
+.hint-button-image {
+	display: block;
+	height: 16cqw;
+	width: auto;
+}
+
+.tool-images {
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	gap: 1.5cqw;
+}
+
+.memo-button-image {
+	display: block;
+	height: 16cqw;
+	width: auto;
+	cursor: pointer;
+}
+
+/* 正誤判定の結果表示 */
+.answer-result {
+	min-height: 6cqw;
+	margin: 1cqw 0;
+	font-size: 5cqw;
+	font-weight: bold;
+	line-height: 6cqw;
+}
+
+.answer-result.is-correct {
+	color: #1b5e20;
+}
+
+.answer-result.is-wrong {
+	color: #c62828;
+}
+
+.answer-done-button-image {
+	cursor: pointer;
+}
+
+/* ヒントボタン（画像をリンクで囲む） */
+.hint-link {
+	display: block;
+	line-height: 0;
+}
